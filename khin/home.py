@@ -8,6 +8,8 @@ import streamlit as st
 # =========================================================
 LOGO_PATH = "assets/recurcheckicon.png"
 
+# Use the logo as the page icon only when the file exists.
+PAGE_ICON = LOGO_PATH if Path(LOGO_PATH).exists() else None
 st.set_page_config(
     page_title="RecurCheck",
     page_icon=LOGO_PATH,
@@ -398,20 +400,32 @@ st.markdown("""
 # 4. TOP NAVIGATION
 # =========================================================
 def get_logo_data_uri(image_path):
-    """Convert the local logo into a sharp browser-ready image source."""
-    image_bytes = Path(image_path).read_bytes()
-    encoded_image = base64.b64encode(image_bytes).decode("utf-8")
-    return f"data:image/png;base64,{encoded_image}"
+    """Return the logo as a browser-ready image source when available."""
+    try:
+        image_bytes = Path(image_path).read_bytes()
+        encoded_image = base64.b64encode(image_bytes).decode("utf-8")
+        return f"data:image/png;base64,{encoded_image}"
+
+    except (FileNotFoundError, OSError):
+        return None
 
 
 logo_data_uri = get_logo_data_uri(LOGO_PATH)
+
+brand_logo_html = (
+    f'<img class="brand-image" src="{logo_data_uri}" '
+    f'alt="RecurCheck logo">'
+    if logo_data_uri
+    else ""
+)
+
 brand_col, home_col, prediction_col = st.columns([5.5, 1, 1.4])
 
 with brand_col:
     st.markdown(
         f"""
 <div class="brand-box">
-<img class="brand-image" src="{logo_data_uri}" alt="RecurCheck logo">
+{brand_logo_html}
 <div class="brand-text">
 <div class="brand-name">RecurCheck</div>
 </div>
@@ -466,7 +480,10 @@ patient-specific explanation.
                 use_container_width=True
             ):
                 st.switch_page("pages/1_Predict_Recurrence.py")
-
+        st.caption(
+            "Educational decision-support prototype only — not a diagnosis "
+            "or replacement for professional clinical assessment."
+        )
       
 
     with hero_feature_col:

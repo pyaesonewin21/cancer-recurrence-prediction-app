@@ -10,6 +10,9 @@ import streamlit as st
 # =========================================================
 
 LOGO_PATH = "assets/recurcheckicon.png"
+
+# Use the logo as the page icon only when the file exists.
+PAGE_ICON = LOGO_PATH if Path(LOGO_PATH).exists() else None
 st.set_page_config(
     page_title="Prediction | RecurCheck",
     page_icon=LOGO_PATH,
@@ -633,10 +636,14 @@ def load_example(profile):
 
 @st.cache_data
 def get_logo_data_uri(image_path):
-    """Convert the local logo into a form that can be shown inside HTML."""
-    image_bytes = Path(image_path).read_bytes()
-    encoded_image = base64.b64encode(image_bytes).decode("utf-8")
-    return f"data:image/png;base64,{encoded_image}"
+    """Return the logo as a browser-ready image source when available."""
+    try:
+        image_bytes = Path(image_path).read_bytes()
+        encoded_image = base64.b64encode(image_bytes).decode("utf-8")
+        return f"data:image/png;base64,{encoded_image}"
+
+    except (FileNotFoundError, OSError):
+        return None
 
 
 def get_factor_name(feature_name):
@@ -885,13 +892,28 @@ if model_error is None:
 # 7. TOP NAVIGATION
 # =========================================================
 logo_data_uri = get_logo_data_uri(LOGO_PATH)
+
+brand_logo_html = (
+    f'<img class="brand-image" src="{logo_data_uri}" '
+    f'alt="RecurCheck logo">'
+    if logo_data_uri
+    else ""
+)
+
+waiting_logo_html = (
+    f'<img class="waiting-logo" src="{logo_data_uri}" '
+    f'alt="RecurCheck logo">'
+    if logo_data_uri
+    else ""
+)
+
 brand_col, home_col, prediction_col = st.columns([5.5, 1, 1.4])
 
 with brand_col:
     st.markdown(
         f"""
 <div class="brand-box">
-<img class="brand-image" src="{logo_data_uri}" alt="RecurCheck logo">
+{brand_logo_html}
 <div class="brand-text">
 <div class="brand-name">RecurCheck</div>
 </div>
@@ -1382,15 +1404,11 @@ with result_col:
     st.subheader("Prediction Result")
 
     if "prediction_result" not in st.session_state:
-        logo_data_uri = get_logo_data_uri(LOGO_PATH)
+        
 
         st.markdown(f"""
 <div class="waiting-card">
-<img
-    class="waiting-logo"
-    src="{logo_data_uri}"
-    alt="RecurCheck logo"
->
+{waiting_logo_html}
 <div class="waiting-title">
 Ready When the Patient Profile Is Complete
 </div>
@@ -1532,7 +1550,10 @@ a factor causes or prevents recurrence.
 
             review_df = pd.DataFrame({
                 "Patient field": list(review_items.keys()),
-                "Selected value": list(review_items.values())
+                "Selected value": [
+        str(value)
+        for value in review_items.values()
+    ]
             })
 
             st.dataframe(
