@@ -6,7 +6,11 @@ import streamlit as st
 # =========================================================
 # 1. PAGE SETTINGS
 # =========================================================
-LOGO_PATH = "assets/recurcheckicon.png"
+# Main khin project folder
+PROJECT_DIR = Path(__file__).resolve().parent.parent
+
+# Logo location
+LOGO_PATH = PROJECT_DIR / "assets" / "recurcheckicon.png"
 
 # Use the logo as the page icon only when the file exists.
 PAGE_ICON = LOGO_PATH if Path(LOGO_PATH).exists() else None
