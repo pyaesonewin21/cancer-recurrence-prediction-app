@@ -9,13 +9,18 @@ import streamlit as st
 # 1. PAGE SETTINGS
 # =========================================================
 
-LOGO_PATH = "assets/recurcheckicon.png"
+# The main khin project folder
+PROJECT_DIR = Path(__file__).resolve().parent.parent
+
+# Full path to the logo
+LOGO_PATH = PROJECT_DIR / "assets" / "recurcheckicon.png"
 
 # Use the logo as the page icon only when the file exists.
-PAGE_ICON = LOGO_PATH if Path(LOGO_PATH).exists() else None
+PAGE_ICON = str(LOGO_PATH) if LOGO_PATH.exists() else None
+
 st.set_page_config(
     page_title="Prediction | RecurCheck",
-    page_icon=LOGO_PATH,
+    page_icon=PAGE_ICON,
     layout="wide",
     initial_sidebar_state="collapsed"
 )
@@ -802,16 +807,26 @@ def create_contribution_figure(grouped_contributions):
 @st.cache_resource
 def load_core_model_files():
     """Load the files required to generate a prediction."""
-    model = joblib.load("thyroid_recurrence_model.pkl")
-    model_columns = list(joblib.load("model_columns.pkl"))
-    age_scaler = joblib.load("age_scaler.pkl")
-    return model, model_columns, age_scaler
+    model = joblib.load(
+        PROJECT_DIR / "thyroid_recurrence_model.pkl"
+    )
 
+    model_columns = list(
+        joblib.load(PROJECT_DIR / "model_columns.pkl")
+    )
+
+    age_scaler = joblib.load(
+        PROJECT_DIR / "age_scaler.pkl"
+    )
+
+    return model, model_columns, age_scaler
 
 @st.cache_data
 def load_feature_means_file():
     """Load the training-feature means used only for explanation."""
-    return joblib.load("feature_means.pkl")
+    return joblib.load(
+        PROJECT_DIR / "feature_means.pkl"
+    )
 
 
 model = None

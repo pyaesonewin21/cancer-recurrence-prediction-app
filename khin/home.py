@@ -6,21 +6,20 @@ import streamlit as st
 # =========================================================
 # 1. PAGE SETTINGS
 # =========================================================
-# Main khin project folder
-PROJECT_DIR = Path(__file__).resolve().parent.parent
+# The folder containing home.py
+PROJECT_DIR = Path(__file__).resolve().parent
 
-# Logo location
+# Full path to the logo
 LOGO_PATH = PROJECT_DIR / "assets" / "recurcheckicon.png"
 
-# Use the logo as the page icon only when the file exists.
-PAGE_ICON = LOGO_PATH if Path(LOGO_PATH).exists() else None
+PAGE_ICON = str(LOGO_PATH) if LOGO_PATH.exists() else None
+
 st.set_page_config(
     page_title="RecurCheck",
-    page_icon=LOGO_PATH,
+    page_icon=PAGE_ICON,
     layout="wide",
     initial_sidebar_state="collapsed"
 )
-
 # =========================================================
 # 2. FINAL MODEL RESULTS
 # These values match the final tuned model in the notebook.
